@@ -1,6 +1,6 @@
 # Playbook API
 
-FastAPI backend for the Playbook Tauri client — AI chat powered by the Perplexity Sonar API, with Supabase JWT auth.
+FastAPI backend for the Playbook Tauri client — quick-information search powered by the Perplexity Sonar API, with Supabase JWT auth.
 
 ## Prerequisites
 
@@ -26,8 +26,8 @@ cp .env.example .env
 | `PERPLEXITY_API_KEY` | yes | — | Perplexity API key |
 | `SUPABASE_URL` | when auth is on | `""` | Project URL, used to load JWKS from `{SUPABASE_URL}/auth/v1/.well-known/jwks.json` |
 | `AUTH_DISABLED` | no | `false` | Skip JWT checks and treat every caller as `dev-user`. Do not enable in production. |
-| `CORS_ORIGINS` | no | `["*"]` | JSON list of allowed origins, e.g. `["http://localhost:1420"]` |
-| `RATE_LIMIT` | no | `5/minute` | SlowAPI limit for `POST /api/chat`, keyed by user id (or client IP when no user is set) |
+| `CORS_ORIGINS` | no | Tauri dev server and webview origins | JSON list of allowed origins, e.g. `["http://localhost:1420"]` |
+| `RATE_LIMIT` | no | `5/minute` | SlowAPI limit for `POST /api/search`, keyed by user id (or client IP when no user is set) |
 
 With auth enabled, `SUPABASE_URL` must be set. The server loads signing keys at startup and will fail to start if that URL is empty or unreachable. Later requests reuse that cache. If a token's key id is missing from it, or the cache has expired, the keys are fetched again. If that fetch fails, verification continues with the keys already cached.
 
@@ -44,11 +44,11 @@ The server starts at `http://localhost:8000`.
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/health` | no | Health check. Returns `{"status": "ok"}`. |
-| POST | `/api/chat` | yes | Streaming AI chat via SSE. Rate limited (default `5/minute`). |
+| POST | `/api/search` | yes | Streaming search via SSE. Rate limited (default `5/minute`). |
 
 ### Authentication
 
-`POST /api/chat` expects a Supabase access token:
+`POST /api/search` expects a Supabase access token:
 
 ```
 Authorization: Bearer <supabase-jwt>
@@ -65,7 +65,7 @@ The token is verified locally against the project's JWKS. The signing key is cho
 
 Set `AUTH_DISABLED=true` to skip verification during local development. Requests are then attributed to `dev-user`.
 
-### POST /api/chat
+### POST /api/search
 
 Request body:
 

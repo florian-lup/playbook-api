@@ -6,7 +6,7 @@ from typing import Any
 from perplexity import Perplexity
 
 from app.config import SYSTEM_PROMPT
-from app.models.chat import ChatMessage, SearchMode
+from app.models.search import SearchMessage, SearchMode
 
 _CITATION_RE = re.compile(r"\[\d+\]")
 
@@ -28,9 +28,9 @@ class PerplexityService:
     def __init__(self, client: Perplexity) -> None:
         self._client = client
 
-    async def stream_chat(
+    async def stream_search(
         self,
-        messages: list[ChatMessage],
+        messages: list[SearchMessage],
         search: SearchMode = SearchMode.FAST,
     ) -> AsyncGenerator[str, None]:
         sanitized = [m for m in messages if m.role != "system"]
