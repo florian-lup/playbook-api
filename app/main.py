@@ -6,11 +6,11 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from jwt import PyJWKClient
 from jwt.exceptions import PyJWKClientConnectionError
-from perplexity import Perplexity
+from perplexity import AsyncPerplexity
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
-from app.api.routes import health, search
+from app.api.routes import agent, health
 from app.config import settings
 from app.limiter import limiter
 from app.services.perplexity import PerplexityService
@@ -44,7 +44,7 @@ logging.basicConfig(
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
-    client = Perplexity(api_key=settings.perplexity_api_key)
+    client = AsyncPerplexity(api_key=settings.perplexity_api_key)
     app.state.perplexity_service = PerplexityService(client)
 
     if settings.auth_disabled:
@@ -57,7 +57,10 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None, None]:
         app.state.jwks_client = jwks_client
         logger.info("JWKS loaded from %s (%d keys)", jwks_url, len(signing_keys))
 
-    yield
+    try:
+        yield
+    finally:
+        await client.close()
 
 
 app = FastAPI(
@@ -78,4 +81,4 @@ app.add_middleware(
 )
 
 app.include_router(health.router, prefix="/api")
-app.include_router(search.router, prefix="/api")
+app.include_router(agent.router, prefix="/api")

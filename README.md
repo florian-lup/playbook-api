@@ -1,6 +1,6 @@
 # Playbook API
 
-FastAPI backend for the Playbook Tauri client — quick-information search powered by the Perplexity Sonar API, with Supabase JWT auth.
+FastAPI backend for the Playbook Tauri client — quick-information agent powered by the Perplexity Agent API, with Supabase JWT auth.
 
 ## Prerequisites
 
@@ -27,7 +27,7 @@ cp .env.example .env
 | `SUPABASE_URL` | when auth is on | `""` | Project URL, used to load JWKS from `{SUPABASE_URL}/auth/v1/.well-known/jwks.json` |
 | `AUTH_DISABLED` | no | `false` | Skip JWT checks and treat every caller as `dev-user`. Do not enable in production. |
 | `CORS_ORIGINS` | no | Tauri dev server and webview origins | JSON list of allowed origins, e.g. `["http://localhost:1420"]` |
-| `RATE_LIMIT` | no | `5/minute` | SlowAPI limit for `POST /api/search`, keyed by user id (or client IP when no user is set) |
+| `RATE_LIMIT` | no | `5/minute` | SlowAPI limit for `POST /api/agent`, keyed by user id (or client IP when no user is set) |
 
 With auth enabled, `SUPABASE_URL` must be set. The server loads signing keys at startup and will fail to start if that URL is empty or unreachable. Later requests reuse that cache. If a token's key id is missing from it, or the cache has expired, the keys are fetched again. If that fetch fails, verification continues with the keys already cached.
 
@@ -44,11 +44,11 @@ The server starts at `http://localhost:8000`.
 | Method | Path | Auth | Description |
 | --- | --- | --- | --- |
 | GET | `/api/health` | no | Health check. Returns `{"status": "ok"}`. |
-| POST | `/api/search` | yes | Streaming search via SSE. Rate limited (default `5/minute`). |
+| POST | `/api/agent` | yes | Streaming agent via SSE. Rate limited (default `5/minute`). |
 
 ### Authentication
 
-`POST /api/search` expects a Supabase access token:
+`POST /api/agent` expects a Supabase access token:
 
 ```
 Authorization: Bearer <supabase-jwt>
@@ -65,7 +65,7 @@ The token is verified locally against the project's JWKS. The signing key is cho
 
 Set `AUTH_DISABLED=true` to skip verification during local development. Requests are then attributed to `dev-user`.
 
-### POST /api/search
+### POST /api/agent
 
 Request body:
 
@@ -79,12 +79,18 @@ Request body:
     },
     { "role": "user", "content": "How does it compare to Go?" }
   ],
-  "search": "fast"
+  "game": {
+    "id": "356875762940379136",
+    "name": "World of Warcraft",
+    "version": "12.1.5"
+  },
+  "effort": "fast"
 }
 ```
 
-- `messages` — conversation history. Only `user` and `assistant` roles are accepted, and the list must contain at least one message. The latest user message is last. A server-side system prompt is added before the request is sent to Perplexity.
-- `search` — `"fast"` (default, Sonar with a small search context) or `"pro"` (Sonar Pro with a larger search context).
+- `messages` — conversation history. Only `user` and `assistant` roles are accepted, and the list must contain at least one message. The latest user message is last. The request sends `instructions`, which replaces the preset prompt: `docs/fast-prompt.md` when `effort` is `fast`, and `docs/effort-prompts.md` otherwise. Messages are sent unchanged. The response is not stored for later retrieval.
+- `effort` — one of `fast`, `low`, `medium`, `high`, `xhigh`, `ultra`. This is the Agent API preset for the request. Omitted requests use `fast`.
+- `game` — optional. The game running for this request. Omit it when none was detected. `id` and `name` are required when `game` is present; `version` may be `null`. When a game is present, its name and version replace the placeholders in the Game section of that prompt. With no game, that section is left out.
 
 Response is an SSE stream of JSON events:
 
@@ -100,4 +106,4 @@ On a streaming failure the stream emits an error event and then ends:
 data: {"type": "error", "content": "An internal error occurred."}
 ```
 
-Inline citation markers such as `[1]` are stripped from `content_delta` text before it is sent.
+Citation markers such as `[1]` and `[web:1]`, and any URLs, are removed from `content_delta` text before it is sent. The stream has no source list.

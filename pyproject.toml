@@ -10,7 +10,7 @@ packages = [{ include = "app" }]
 python = "^3.11"
 fastapi = "^0.115"
 uvicorn = { version = "^0.34", extras = ["standard"] }
-perplexityai = "^0.30"
+perplexityai = "^0.50"
 pydantic-settings = "^2.7"
 sse-starlette = "^2.2"
 python-dotenv = "^1.1"

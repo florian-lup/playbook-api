@@ -473,26 +473,22 @@ files = [
 
 [[package]]
 name = "perplexityai"
-version = "0.30.1"
-description = "The official Python library for the perplexity API"
+version = "0.50.0"
+description = ""
 optional = false
-python-versions = ">=3.9"
+python-versions = ">=3.10"
 groups = ["main"]
 files = [
-    {file = "perplexityai-0.30.1-py3-none-any.whl", hash = "sha256:261e13b75cf2d78daa89ec5db314ec4554c1835835d250489102529b37e76113"},
-    {file = "perplexityai-0.30.1.tar.gz", hash = "sha256:4a33ccd528d1ff95e172d3232afa5eb1369ee7208abbd6e320d77942586ad8a8"},
+    {file = "perplexityai-0.50.0-py3-none-any.whl", hash = "sha256:79429960ac65633c2ff3a2e8a411ce1abeb05211e19a172c54b203e4505abf71"},
 ]
 
 [package.dependencies]
 anyio = ">=3.5.0,<5"
 distro = ">=1.7.0,<2"
 httpx = ">=0.23.0,<1"
-pydantic = ">=1.9.0,<3"
+pydantic = ">=2,<3"
 sniffio = "*"
-typing-extensions = ">=4.10,<5"
-
-[package.extras]
-aiohttp = ["aiohttp", "httpx-aiohttp (>=0.1.9)"]
+typing-extensions = ">=4.14,<5"
 
 [[package]]
 name = "pluggy"
@@ -1358,4 +1354,4 @@ dev = ["pytest", "setuptools"]
 [metadata]
 lock-version = "2.1"
 python-versions = "^3.11"
-content-hash = "c8c14f908d9534f6d1245f16aaa026acd2414b4adc7e3c4fb163256a5ad0e0b8"
+content-hash = "8008fc426a7ab066f455c298a158cc380e5c60ec29ec7c49da46ab38d83d015d"
